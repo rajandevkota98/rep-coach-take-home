@@ -39,7 +39,7 @@ def change(rows, start, wait_days):
         wait_days: Scores in this many days after the start are skipped, so the lesson has time to work.
 
     Returns:
-        {"before", "after", "change", "n_before", "n_after"}. Scores are out of 5.
+        {"before", "after", "change", "n_after"}. Scores are out of 5.
     """
     settled = start + timedelta(days=wait_days)
     before = [row for row in rows if scored_at(row) < start]
@@ -50,7 +50,6 @@ def change(rows, start, wait_days):
         "before": average_before,
         "after": average_after,
         "change": round(average_after - average_before, 2) if before and after else None,
-        "n_before": len(before),
         "n_after": len(after),
     }
 

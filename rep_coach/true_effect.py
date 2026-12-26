@@ -23,9 +23,13 @@ from rep_coach.constant import (
 from rep_coach.helpers.errors import RepCoachError
 from rep_coach.helpers.files import read_saved, save_text, week_folders
 from rep_coach.helpers.logs import log, save_logs
-from rep_coach.report import coached_pairs
 from rep_coach.week_data.load_week import load_week
 from rep_coach.week_data.results import change
+
+
+def coached_pairs(week_data):
+    """The (seller, skill) pairs this coach gave a lesson for, from the server's own task list."""
+    return {(user_id, skill) for user_id, by_skill in week_data["our_lessons"].items() for skill in by_skill}
 
 
 def save_run(all_data_folder, file_name):

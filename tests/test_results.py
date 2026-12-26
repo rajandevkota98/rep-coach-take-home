@@ -1,9 +1,9 @@
 """How one lesson turned out, and what all sellers together show about it."""
 
 import json
-from datetime import timedelta
+from datetime import datetime, timedelta
 
-from rep_coach.week_data.results import split_rows, track_record, verdict
+from rep_coach.week_data.results import change, split_rows, track_record, verdict
 from tests.fakes import LISTENING, NOW, make_week_data, obs
 
 
@@ -58,3 +58,10 @@ def test_lessons_and_types_are_counted_over_all_sellers(tmp_path):
     record = track_record(week_data)
     assert record["lessons"]["Lesson L0", "asset"] == counts
     assert record["types"][LISTENING, "asset"] == counts
+
+
+def test_change_skips_the_settling_weeks():
+    marks = [("11-20", 0.2), ("12-05", 1.0), ("12-20", 0.6)]
+    rows = [{"started": f"2026-{day} 10:00:00+00:00", "value": value} for day, value in marks]
+    moved = change(rows, datetime.fromisoformat("2026-11-30T09:00:00-08:00"), 14)
+    assert moved == {"before": 1.0, "after": 3.0, "change": 2.0, "n_after": 1}

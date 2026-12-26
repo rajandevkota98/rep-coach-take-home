@@ -112,7 +112,7 @@ def pass_week(run_folder, week):
 
 
 def save_final_week(run_folder, week):
-    """After the last week nobody is coached, but the report needs the final scores."""
+    """After the last week nobody is coached, but true_effect needs the final scores."""
     data_folder = week_folder(run_folder / DATA_FOLDER, week)
     step = partial(run_once, week_folder(run_folder / RESULTS_FOLDER, week), week)
     step("snapshot", take_snapshot, data_folder.parent)

@@ -29,7 +29,6 @@ COACH_FILE = "coach.json"  # every seller's plan and lessons
 DIAGNOSIS_FILE = "diagnosis.json"
 ASSIGN_LOG_FILE = "assign_log.json"
 ADVANCE_FILE = "advance.json"  # only there when the week has moved
-REPORT_FILE = "report.json"
 LESSON_LABELS_FILE = "labels.json"
 CRITERIA_FILE = "criteria.json"
 WITH_COACH_FILE = "with_coach.json"
@@ -120,6 +119,7 @@ LINE_VOTES = 5  # a scorecard line affects many scores, so ask several times
 # --- Scoring skills (scores run from 0 to 1) ---
 WEAK_BELOW = 0.6  # 3 out of 5
 MIN_SCORED_CALLS = 3  # fewer calls than this means low confidence
+MAX_GAPS = 3  # skill gaps per seller in diagnosis.json
 EVIDENCE_PER_GAP = 3
 FOCUS_LIST_SIZE = 6
 
@@ -140,7 +140,6 @@ TIMES_GIVEN = 2  # an unfinished lesson may be given once more
 UNFINISHED_LONG_LIMIT = 2  # overdue or half-done long lessons before we give only short ones
 
 # --- What the planner may decide ---
-MAX_GAPS = 3
 MAX_ROUNDS = 3  # orders the picker gets before we take its closest offer
 AGENT_MAX_STEPS = 15
 AGENT_LINES_PER_SKILL = 6  # the newest
@@ -163,4 +162,4 @@ LONG_TYPES = ("course", "learningpath")  # many cheat sheets also claim 45+ minu
 LESSON_WAIT_DAYS = 7  # time to use the lesson on real calls
 MIN_AFTER_SCORES = 2
 HELP_MIN_5 = 0.2  # smallest change, out of 5, that counts as helped or worse
-SETTLE_DAYS = 14  # the report skips the first weeks, before coaching can show
+SETTLE_DAYS = 14  # true_effect skips the first weeks, before coaching can show

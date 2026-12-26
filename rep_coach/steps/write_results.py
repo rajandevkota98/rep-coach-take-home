@@ -120,4 +120,4 @@ def write_results(run_folder):
     sellers, given = lesson_lines(run_folder, finished)
     path = run_folder / RESULTS_FILE
     save_text(path, results_markdown(week_data, start, sellers, given, finished))
-    log.info("All results are in this one file, click to open it:\n\n  %s\n", path.resolve().as_uri())
+    log.info("Finished. To see the results, open this file:\n\n  %s\n", path.resolve().as_uri())

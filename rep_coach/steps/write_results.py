@@ -67,7 +67,9 @@ def score_row(name, moves):
     if not moves:
         return f"| {name} | - | - | no calls to compare |"
     before, after = (round(mean(side), 2) for side in zip(*moves, strict=True))
-    return f"| {name} | {before:.2f} | {after:.2f} | {round(after - before, 2):+.2f} |"
+    moved = round(after - before, 2)
+    mark = "🟢" if moved > 0 else "🔴" if moved < 0 else "⚪"
+    return f"| {name} | {before:.2f} | {after:.2f} | {mark} {moved:+.2f} |"
 
 
 def results_markdown(week_data, start, sellers, given, finished):
@@ -118,4 +120,4 @@ def write_results(run_folder):
     sellers, given = lesson_lines(run_folder, finished)
     path = run_folder / RESULTS_FILE
     save_text(path, results_markdown(week_data, start, sellers, given, finished))
-    log.info("read the results in %s", path)
+    log.info("All results are in this one file, click to open it:\n\n  %s\n", path.resolve().as_uri())

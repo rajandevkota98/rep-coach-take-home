@@ -19,7 +19,7 @@ def test_the_page_shows_scores_lessons_and_links_to_the_plans(tmp_path):
     page = results_markdown(week_data, NOW, *lesson_lines(tmp_path, finished), finished)
 
     assert "1 sellers coached. They finished 1 of 2 lessons." in page
-    assert "| Hugo | 1.00 | 3.00 | +2.00 |" in page
+    assert "| Hugo | 1.00 | 3.00 | 🟢 +2.00 |" in page
     assert "[week 0](runs/week_0/plans/Hugo%20%28hugo%29.md)" in page
     assert ["L0 | yes |" in page, "L1 | no |" in page, "L2 | not sent |" in page] == [True] * 3
 

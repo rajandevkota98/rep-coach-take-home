@@ -41,13 +41,15 @@ To read the code, start at `run_week` in `rep_coach/pipeline.py`: it calls one s
 
 ## Evaluation
 
-**Coaching helps a little: +0.07 out of 5 per coached skill.** A second full run also gave +0.07. Each takes about
-42 minutes and costs $1.50.
+**Coaching mostly keeps scores from falling, more than it raises them.** Without coaching, the average score fell by 0.09
+out of 5. With coaching it fell by only 0.02. That is a gain of **+0.07 per coached skill**, and a second full run gave the
+same. Each run takes about 42 minutes and costs $1.50.
 
 <img src="docs/scores.png" width="480" alt="Score of every seller before and after, green for up and red for down">
 
 - **How:** the simulator repeats itself after a reset, so I compare the same sellers, skills and dates with a run without coaching.
-- **Result:** scores went from 2.34 to 2.32 with coaching, but fell to 2.25 without it. Of 187 skills, 68 gained and 1 lost.
+- **Result:** scores started at 2.34 and ended at 2.32 with coaching, 2.25 without. Of 187 skills, 68 ended higher than
+  without coaching, 118 the same and 1 lower.
 - **What helps:** skills with three or more finished lessons gained 0.11, those with none 0.01.
 - **Sellers:** all 39 active sellers were coached. The chart shows 36, because 3 new sellers had no scored calls before week 0.
   Hugo Okafor has no gain, because the comparison run coached Hugo too.
@@ -57,7 +59,6 @@ To read the code, start at `run_week` in `rep_coach/pipeline.py`: it calls one s
 
 - **Comparing coached with uncoached sellers** in one run showed about +0.3, far too good: the two groups start from different scores.
 - **Rules for lesson length and type.** They predicted neither finishing nor improvement, so I removed them.
-- **A third agent** that reviewed the coaching. It added cost and no clear gain, so code now measures each lesson.
 
 ## What I found in the data
 

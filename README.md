@@ -19,7 +19,6 @@ cp .env.example .env                            # add your MCP URL and OpenRoute
   folder: use it when you switch to another server.
 - Tests, offline and in seconds: `.venv/bin/pytest`
 - **`diagnosis.json`** is made in week 0 of every run, for all sellers: `artifacts/<date and time>/diagnosis.json`.
-- `workflow.ipynb` shows every stage for one seller.
 
 **Read the code from `rep_coach/pipeline.py`.** `run_week` calls one step per line, and each step has its own file in `steps/`.
 `agents/` holds the two agents and the guard, `seller/` and `week_data/` the scoring and rules without AI, `llms/` the model and

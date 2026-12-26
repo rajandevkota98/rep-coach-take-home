@@ -61,10 +61,10 @@ def coach_seller(week_data, user_id, earlier_plans, planner_model=PLANNER_MODEL,
     if not profile["facts"]["active"]:
         return who | inactive_row(profile)
 
-    with trace(f"{name}, week {week}", f"week-{week}", user_id, profile["facts"]) as span:
+    with trace(f"{name}, week {week}", week_data, user_id, profile["facts"]) as span:
         row = run_agents(week_data, profile, planner_model, picker_model)
         if span:
-            span.update(output={key: row[key] for key in ("plan", "lessons", "drops")})
+            span.update(output={key: row[key] for key in ("planner", "picker", "plan", "lessons", "drops")})
     for drop in row["drops"]:
         log.info("%s: guard dropped %s", name, drop)
     return who | row

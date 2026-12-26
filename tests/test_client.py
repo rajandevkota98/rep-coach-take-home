@@ -14,7 +14,7 @@ def test_an_error_inside_a_normal_reply_is_an_ai_error(monkeypatch):
     empty = SimpleNamespace(choices=None, usage=None)
     completions = SimpleNamespace(create=lambda **details: empty)
     fake = SimpleNamespace(chat=SimpleNamespace(completions=completions))
-    monkeypatch.setattr(client, "openai_class", lambda: lambda **details: fake)
+    monkeypatch.setattr(client, "OpenAI", lambda **details: fake)
     with pytest.raises(AiError):
         client.ask_json("system", "user", Order)
 

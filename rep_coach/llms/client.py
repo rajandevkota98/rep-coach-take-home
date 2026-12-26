@@ -4,7 +4,7 @@ from langchain.agents import create_agent
 from langchain.agents.structured_output import StructuredOutputError, ToolStrategy
 from langchain_core.messages import AIMessage, ToolMessage
 from langgraph.errors import GraphRecursionError
-from openai import OpenAIError
+from openai import OpenAI, OpenAIError
 from pydantic import ValidationError
 
 from rep_coach.constant import (
@@ -19,7 +19,7 @@ from rep_coach.constant import (
 )
 from rep_coach.helpers.errors import AiError
 from rep_coach.helpers.logs import log
-from rep_coach.llms.tracing import callbacks, openai_class
+from rep_coach.llms.tracing import callbacks, generation
 from rep_coach.llms.usage import count_usage
 
 
@@ -46,24 +46,31 @@ def ask_once(system, user, model):
     """
     schema = {"name": model.__name__, "strict": True, "schema": model.model_json_schema()}
     messages = [{"role": "system", "content": system}, {"role": "user", "content": user}]
-    client = openai_class()(
+    client = OpenAI(
         api_key=LLM_API_KEY,
         base_url=LLM_BASE_URL,
         timeout=LLM_TIMEOUT_SECONDS,
         max_retries=LLM_MAX_RETRIES,
     )
     try:
-        resp = client.chat.completions.create(
-            model=LLM_MODEL,
-            max_tokens=LLM_MAX_TOKENS,
-            messages=messages,
-            response_format={"type": "json_schema", "json_schema": schema},
-        )
+        with generation(model.__name__, LLM_MODEL, messages) as record:
+            resp = client.chat.completions.create(
+                model=LLM_MODEL,
+                max_tokens=LLM_MAX_TOKENS,
+                messages=messages,
+                response_format={"type": "json_schema", "json_schema": schema},
+            )
+            if not resp.choices:  # OpenRouter reports some errors inside a normal reply
+                raise AiError("the reply holds no answer")
+            tokens_in, tokens_out = resp.usage.prompt_tokens, resp.usage.completion_tokens
+            if record:
+                record.update(
+                    output=resp.choices[0].message.content,
+                    usage_details={"input": tokens_in, "output": tokens_out},
+                )
     except OpenAIError as err:
         raise AiError(f"API call failed: {type(err).__name__}") from err
-    if not resp.choices:  # OpenRouter reports some errors inside a normal reply
-        raise AiError("the reply holds no answer")
-    count_usage(resp.usage.prompt_tokens, resp.usage.completion_tokens)
+    count_usage(tokens_in, tokens_out)
     choice = resp.choices[0]
     if choice.finish_reason == "length":
         raise AiError("answer cut short")
@@ -139,7 +146,11 @@ def run_agent(model, tools, prompt, messages, answer_model):
     agent = create_agent(
         model, tools, system_prompt=prompt, response_format=ToolStrategy(answer_model, handle_errors=True)
     )
-    config = {"recursion_limit": 2 * AGENT_MAX_STEPS + 1, "callbacks": callbacks()}
+    config = {
+        "run_name": answer_model.__name__,  # the step's name in Langfuse
+        "recursion_limit": 2 * AGENT_MAX_STEPS + 1,
+        "callbacks": callbacks(),
+    }
     try:
         result = agent.invoke({"messages": messages}, config)
     except (OpenAIError, GraphRecursionError, StructuredOutputError, ValueError) as err:

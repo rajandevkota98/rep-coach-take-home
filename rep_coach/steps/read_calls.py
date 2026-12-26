@@ -12,6 +12,7 @@ from rep_coach.helpers.files import load_json, read_saved, save_json
 from rep_coach.helpers.logs import log
 from rep_coach.llms.client import ask_json
 from rep_coach.llms.prompts import CALL_READER
+from rep_coach.llms.tracing import trace
 from rep_coach.server.connection import on_server, together
 from rep_coach.server.reads import call_read
 from rep_coach.week_data.calls import call_file, choose_calls
@@ -90,7 +91,9 @@ def read_and_save(week_data, call, skills, ask):
     path = call_file(week_data, call)
     saved = read_saved(path.parent, path.name)
     try:
-        save_json(path, saved | {"moments": find_moments(saved, skills, ask)})
+        with trace(f"read call {call}", week_data):
+            moments = find_moments(saved, skills, ask)
+        save_json(path, saved | {"moments": moments})
     except AiError as err:
         log.warning("call %s not read: %s", call, describe(err))
 

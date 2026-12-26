@@ -78,15 +78,18 @@ def planner_tools(week_data, profile):
 
 
 def first_message(week_data, profile):
-    """Everything the planner sees before it uses a tool: the data first, then the task."""
+    """Everything the planner sees before it uses a tool: the data first, then the task.
+
+    The seller's name is left out, because the model guesses he or she from it.
+    """
     data = {
         "week": week_data["week"],
         "rules": profile["rules"],
         "company_priorities": week_data["company"],
-        "seller": profile["facts"],
+        "seller": {key: value for key, value in profile["facts"].items() if key != "name"},
         "last_plan": profile["earlier_plans"][-1] if profile["earlier_plans"] else None,
     }
-    task = f"Write the week {week_data['week']} plan for {profile['facts']['name']}."
+    task = f"Write the week {week_data['week']} plan for this seller."
     return f"<seller_data>\n{json.dumps(data, indent=1)}\n</seller_data>\n\n{task}"
 
 

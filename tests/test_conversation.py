@@ -23,6 +23,11 @@ def test_found_ends_after_one_round(tmp_path):
     assert ids(row) == ["long", "L0", "L1"]
 
 
+def test_the_planner_never_reads_the_sellers_name(tmp_path):
+    row = run(tmp_path, says(plan()), says(FULL))
+    assert row["name"] and row["name"] not in row["trace"][0]["input"]
+
+
 def test_not_found_goes_back_and_a_changed_order_is_filled(tmp_path):
     row = run(tmp_path, says(plan(), reply(False)), says(TOO_FEW, FULL))
     assert [round_["found"] for round_ in row["rounds"]] == [False, True]

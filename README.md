@@ -68,6 +68,8 @@ same. Each run takes about 42 minutes and costs $1.50.
 
 ## With more time
 
-- Get more lessons finished, since that is what helps most. Sellers finish only about two thirds.
-- Rank skills by how much coaching has moved them so far, not only by how often they go wrong.
-- Check the AI's skill labels by hand, and repeat the evaluation on more worlds.
+- **Learn how each seller likes to learn.** Ask them if they prefer video, reading, roleplay or short assets, and which teaching
+  style. Today the picker only sees which types they finished before. Sellers finish only about two thirds of their lessons.
+- **Know more about each lesson.** Most lessons on a skill share one description. With the real content, such as its topics,
+  format and style, the picker could match a lesson to both the problem and the seller.
+- **Test more.** Check the AI's skill labels by hand, and repeat the evaluation on more companies.

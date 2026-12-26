@@ -1,13 +1,21 @@
 """Connects to the MCP server and tries again when the network drops."""
 
 import asyncio
+import random
 import time
 from contextlib import asynccontextmanager
 
 from mcp import ClientSession
 from mcp.client.streamable_http import streamable_http_client
 
-from rep_coach.constant import MCP_MAX_RETRIES, MCP_RETRY_WAIT_SECONDS, MCP_URL, READ_TOOLS, WRITE_TOOLS
+from rep_coach.constant import (
+    MCP_FIRST_WAIT_SECONDS,
+    MCP_LONGEST_WAIT_SECONDS,
+    MCP_MAX_RETRIES,
+    MCP_URL,
+    READ_TOOLS,
+    WRITE_TOOLS,
+)
 from rep_coach.helpers.errors import RepCoachError, describe
 from rep_coach.helpers.logs import log
 
@@ -41,6 +49,17 @@ def innermost(err):
     return err
 
 
+def wait_after(attempt, tries):
+    """Seconds to wait after a failed try: twice as long each time, up to a limit. Nothing after the last try.
+
+    Up to half is taken off at random, so requests that failed together don't all come back together.
+    """
+    if attempt >= tries:
+        return 0
+    longest = min(MCP_FIRST_WAIT_SECONDS * 2 ** (attempt - 1), MCP_LONGEST_WAIT_SECONDS)
+    return longest * random.uniform(0.5, 1)
+
+
 def with_retry(make_coro, tries=MCP_MAX_RETRIES):
     """Our own errors and code bugs stop at once; network errors are retried. Steps must be safe to rerun."""
     for attempt in range(1, tries + 1):
@@ -51,7 +70,7 @@ def with_retry(make_coro, tries=MCP_MAX_RETRIES):
             if isinstance(inner, (RepCoachError, *CODE_BUGS)):
                 raise inner from err
             log.warning("server step failed (try %d/%d): %s", attempt, tries, describe(inner))
-            time.sleep(MCP_RETRY_WAIT_SECONDS * attempt)
+            time.sleep(wait_after(attempt, tries))
     raise RepCoachError("server unreachable")
 
 

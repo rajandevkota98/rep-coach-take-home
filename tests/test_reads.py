@@ -12,7 +12,7 @@ ROWS = [{"id": f"e{i}"} for i in range(1355)]
 
 @pytest.fixture(autouse=True)
 def no_sleep(monkeypatch):
-    monkeypatch.setattr(reads, "MCP_RETRY_WAIT_SECONDS", 0)
+    monkeypatch.setattr(connection, "MCP_FIRST_WAIT_SECONDS", 0)
 
 
 def test_reads_every_page_with_a_503_in_the_middle():
@@ -27,6 +27,19 @@ def test_gives_up_after_max_retries():
     with pytest.raises(RepCoachError, match="failed after"):
         asyncio.run(reads.read_all(session, "list_users"))
     assert len(session.calls) == reads.MCP_MAX_RETRIES
+
+
+def test_nine_failures_in_a_row_still_succeed():
+    session = FakeSession({"list_users": ROWS[:5]}, fails={("list_users", 1): 9})
+    assert len(asyncio.run(reads.read_all(session, "list_users"))) == 5
+    assert len(session.calls) == 10
+
+
+def test_waits_double_up_to_a_limit_and_stop_after_the_last_try(monkeypatch):
+    monkeypatch.setattr(connection, "MCP_FIRST_WAIT_SECONDS", 1)
+    monkeypatch.setattr(connection.random, "uniform", lambda low, high: high)
+    waits = [connection.wait_after(attempt, 10) for attempt in range(1, 11)]
+    assert waits == [1, 2, 4, 8, 16, 30, 30, 30, 30, 0]
 
 
 def test_reset_and_writes_are_not_reads():

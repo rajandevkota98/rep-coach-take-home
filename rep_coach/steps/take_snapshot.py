@@ -1,6 +1,6 @@
 """Save the server's current week, so every later step works from files."""
 
-from rep_coach.constant import SNAPSHOT_LISTS, SNAPSHOT_SINGLE, SNAPSHOT_TRIES
+from rep_coach.constant import SNAPSHOT_LISTS, SNAPSHOT_SINGLE
 from rep_coach.helpers.files import save_json, week_folder
 from rep_coach.helpers.logs import log
 from rep_coach.server.connection import on_server
@@ -24,4 +24,4 @@ def take_snapshot(all_data_folder):
     Args:
         all_data_folder: The run's folder with one snapshot per week.
     """
-    on_server(lambda session: save_server_data(session, all_data_folder), SNAPSHOT_TRIES)
+    on_server(lambda session: save_server_data(session, all_data_folder))

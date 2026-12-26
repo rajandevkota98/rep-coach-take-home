@@ -74,14 +74,14 @@ LLM_MAX_RETRIES = 6  # many sellers at once can hit the rate limit
 MCP_URL = os.getenv("MCP_URL", "")
 MCP_TIMEOUT_SECONDS = 30
 MCP_PAGE_SIZE = 100
-MCP_MAX_RETRIES = 6  # about 1 in 100 reads gets a 503
-MCP_RETRY_WAIT_SECONDS = 2  # times the attempt number
+MCP_MAX_RETRIES = 10  # about 1 in 100 reads gets a 503
+MCP_FIRST_WAIT_SECONDS = 1  # doubles after every failed try: 1, 2, 4, 8, ...
+MCP_LONGEST_WAIT_SECONDS = 30
 MCP_RETRYABLE_TEXT = ("503", "unavailable", "timeout", "timed out")
 ASSIGN_TRIES = 3  # the server sometimes says yes but saves nothing
 DUE_DAYS = 7
 ADVANCE_CHECKS = 15  # how often to look whether the week has moved
 ADVANCE_WAIT_SECONDS = 2
-SNAPSHOT_TRIES = 8  # the longest read, and always safe to repeat
 
 READ_TOOLS = {
     "whoami",

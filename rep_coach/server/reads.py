@@ -9,7 +9,6 @@ from mcp.shared.exceptions import MCPError
 from rep_coach.constant import (
     MCP_MAX_RETRIES,
     MCP_PAGE_SIZE,
-    MCP_RETRY_WAIT_SECONDS,
     MCP_RETRYABLE_TEXT,
     MCP_TIMEOUT_SECONDS,
     READ_TOOLS,
@@ -17,7 +16,7 @@ from rep_coach.constant import (
 )
 from rep_coach.helpers.errors import RepCoachError
 from rep_coach.helpers.logs import log
-from rep_coach.server.connection import together
+from rep_coach.server.connection import together, wait_after
 
 
 def text_of(result) -> str:
@@ -46,7 +45,7 @@ async def call_read(session, name: str, args: dict | None = None):
         except (TimeoutError, ConnectionError, MCPError) as err:
             error = repr(err)
         log.warning("%s failed (try %d/%d): %s", name, attempt, MCP_MAX_RETRIES, error)
-        await asyncio.sleep(MCP_RETRY_WAIT_SECONDS * attempt)
+        await asyncio.sleep(wait_after(attempt, MCP_MAX_RETRIES))
     raise RepCoachError(f"{name} failed after {MCP_MAX_RETRIES} tries: {error}")
 
 

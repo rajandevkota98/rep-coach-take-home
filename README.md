@@ -58,7 +58,8 @@ same. Each run takes about 42 minutes and costs $1.50.
 ## What didn't work
 
 - **Comparing coached with uncoached sellers** in one run showed about +0.3, far too good: the two groups start from different scores.
-- **Rules for lesson length and type.** They predicted neither finishing nor improvement, so I removed them.
+- **Rules for lesson length and type.** They predicted neither finishing nor improvement, so I removed all but one:
+  a seller with two unfinished long lessons first gets only short ones.
 
 ## What I found in the data
 

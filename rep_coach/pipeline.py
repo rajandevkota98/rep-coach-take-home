@@ -32,6 +32,7 @@ from rep_coach.steps.coach_sellers import coach_sellers
 from rep_coach.steps.label_skills import label_skills
 from rep_coach.steps.read_calls import read_calls
 from rep_coach.steps.take_snapshot import take_snapshot
+from rep_coach.steps.write_results import write_results
 from rep_coach.true_effect import save_run
 from rep_coach.week_data.load_week import load_week
 
@@ -66,6 +67,8 @@ def run_pipeline(advance=False, max_weeks=6, only=None, start_new=False, coachin
         if not only:
             save_run(run_folder / DATA_FOLDER, WITH_COACH_FILE if coaching else WITHOUT_COACH_FILE)
         log.info("simulation complete")
+        if coaching:
+            write_results(run_folder)
 
 
 def run_week(run_folder, week, advance=False, only=None):

@@ -27,6 +27,7 @@ TRACES_FOLDER = "traces"
 STATE_FILE = "state.json"  # the finished steps of a week
 COACH_FILE = "coach.json"  # every seller's plan and lessons
 DIAGNOSIS_FILE = "diagnosis.json"
+RESULTS_FILE = "results.md"  # the whole run on one page
 ASSIGN_LOG_FILE = "assign_log.json"
 ADVANCE_FILE = "advance.json"  # only there when the week has moved
 LESSON_LABELS_FILE = "labels.json"

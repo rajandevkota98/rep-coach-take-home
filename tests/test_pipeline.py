@@ -27,6 +27,7 @@ def steps_run(monkeypatch):
         monkeypatch.setattr(pipeline, name, fake(name))
     monkeypatch.setattr(pipeline, "load_week", lambda data_folder: {"our_lessons": {}})
     monkeypatch.setattr(pipeline, "save_run", lambda data_folder, file_name: ran.append(file_name))
+    monkeypatch.setattr(pipeline, "write_results", lambda run_folder: ran.append("results.md"))
     return ran
 
 
@@ -94,7 +95,7 @@ def six_weeks(tmp_path, steps_run, monkeypatch):
 
 def test_the_pipeline_runs_every_week_and_then_saves_the_final_scores(six_weeks):
     run_pipeline(advance=True)
-    assert six_weeks == [*STEPS * 6, *STEPS[:2], "with_coach.json"]
+    assert six_weeks == [*STEPS * 6, *STEPS[:2], "with_coach.json", "results.md"]
 
 
 def test_a_run_without_coaching_gives_no_lessons(six_weeks, tmp_path):

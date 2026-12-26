@@ -14,7 +14,9 @@ cp .env.example .env                            # add your MCP URL and OpenRoute
 ```
 
 If it stops midway, run it again and it continues. Without `--advance` it assigns this week's lessons and stops.
-Each run is saved in `artifacts/<date and time>/`: `diagnosis.json` (week 0 gaps), and per week the `plans/` and `traces/`.
+
+**To see the results, open `artifacts/<date and time>/results.md`:** every seller's scores before and after, their lessons, and
+links to each weekly plan. The same folder has `diagnosis.json` (week 0 gaps) and a trace of every agent step.
 
 ## Architecture
 
